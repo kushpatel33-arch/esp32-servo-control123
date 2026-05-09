@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta http-equiv="content-type" content="text/html; charset=utf-8"/>
+	<title></title>
+	<meta name="generator" content="LibreOffice 26.2.3.2 (Linux)"/>
+	<meta name="created" content="00:00:00"/>
+	<meta name="changed" content="00:00:00"/>
+	<style type="text/css">
+		@page { size: 8.27in 11.69in; margin: 0.79in }
+		p { margin-bottom: 0.1in; line-height: 115%; background: transparent }
+		pre { font-size: 10pt; font-family: "Liberation Mono", monospace; background: transparent }
+	</style>
+</head>
+<body lang="en-US" link="#000080" vlink="#800000" dir="ltr"><pre>&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+
+&lt;head&gt;
+  &lt;title&gt;ESP32 Servo Control&lt;/title&gt;
+
+  &lt;style&gt;
+
+    body{
+      font-family:Arial;
+      text-align:center;
+      margin-top:40px;
+    }
+
+    input{
+      width:300px;
+    }
+
+  &lt;/style&gt;
+&lt;/head&gt;
+
+&lt;body&gt;
+
+&lt;h1&gt;ESP32 Servo Controller&lt;/h1&gt;
+
+&lt;button onclick=&quot;connectBluetooth()&quot;&gt;
+Connect Bluetooth
+&lt;/button&gt;
+
+&lt;br&gt;&lt;br&gt;
+
+Servo 1
+&lt;br&gt;
+&lt;input type=&quot;range&quot; min=&quot;0&quot; max=&quot;180&quot;
+value=&quot;90&quot; id=&quot;s1&quot;&gt;
+
+&lt;br&gt;&lt;br&gt;
+
+Servo 2
+&lt;br&gt;
+&lt;input type=&quot;range&quot; min=&quot;0&quot; max=&quot;180&quot;
+value=&quot;90&quot; id=&quot;s2&quot;&gt;
+
+&lt;br&gt;&lt;br&gt;
+
+Servo 3
+&lt;br&gt;
+&lt;input type=&quot;range&quot; min=&quot;0&quot; max=&quot;180&quot;
+value=&quot;90&quot; id=&quot;s3&quot;&gt;
+
+&lt;script&gt;
+
+let characteristic;
+
+async function connectBluetooth(){
+
+  try{
+
+    const device =
+    await navigator.bluetooth.requestDevice({
+
+      acceptAllDevices:true,
+
+      optionalServices:[
+      '12345678-1234-1234-1234-123456789abc']
+
+    });
+
+    const server =
+    await device.gatt.connect();
+
+    const service =
+    await server.getPrimaryService(
+    '12345678-1234-1234-1234-123456789abc');
+
+    characteristic =
+    await service.getCharacteristic(
+    'abcd1234-5678-1234-5678-abcdef123456');
+
+    alert(&quot;Connected!&quot;);
+
+  }
+
+  catch(error){
+
+    alert(error);
+
+  }
+}
+
+async function sendData(){
+
+  if(!characteristic) return;
+
+  let data =
+    s1.value + &quot;,&quot; +
+    s2.value + &quot;,&quot; +
+    s3.value;
+
+  let encoder = new TextEncoder();
+
+  await characteristic.writeValue(
+    encoder.encode(data)
+  );
+}
+
+document.querySelectorAll(&quot;input&quot;)
+.forEach(slider =&gt; {
+
+  slider.addEventListener(
+  &quot;input&quot;,
+  sendData);
+
+});
+
+&lt;/script&gt;
+
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+</body>
+</html>
